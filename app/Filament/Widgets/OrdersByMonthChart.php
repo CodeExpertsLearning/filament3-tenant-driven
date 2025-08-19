@@ -25,7 +25,7 @@ class OrdersByMonthChart extends ChartWidget
     {
         $data = Trend::query(Order::groupBy('orders.id'))
             ->between(
-                start: now()->subYear(),
+                start: now()->subYear(2),
                 end: now(),
             )
             ->perMonth()
