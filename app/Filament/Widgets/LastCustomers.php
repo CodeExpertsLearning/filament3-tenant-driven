@@ -2,6 +2,8 @@
 
 namespace App\Filament\Widgets;
 
+use App\Models\User;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
@@ -19,13 +21,13 @@ class LastCustomers extends BaseWidget
     {
         return $table->heading('10 últimos usuários registrados')
             ->query(
-                fn () => \App\Models\User::latest()->take(10)
+                fn () => User::latest()->take(10)
             )
             ->columns([
-                Tables\Columns\TextColumn::make('id'),
-                Tables\Columns\TextColumn::make('name')->searchable(),
-                Tables\Columns\TextColumn::make('email')->searchable(),
-                Tables\Columns\TextColumn::make('created_at')->date('d/M/Y')
+                TextColumn::make('id'),
+                TextColumn::make('name')->searchable(),
+                TextColumn::make('email')->searchable(),
+                TextColumn::make('created_at')->date('d/M/Y')
             ]);
     }
 }

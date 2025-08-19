@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use App\Billing\SubscriptionBillingProvider;
 use App\Models\Tenant;
 use App\Filament\Pages\Tenancy\RegisterTenant;
@@ -33,7 +34,7 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->tenant(Tenant::class, slugAttribute: 'slug')
             ->tenantRegistration(RegisterTenant::class)
-            ->tenantDomain($subdomainUrlConfig)
+            //->tenantDomain($subdomainUrlConfig)
             ->colors([
                 'primary' => '#4B8130',
             ])
@@ -61,7 +62,7 @@ class AdminPanelProvider extends PanelProvider
                 Authenticate::class,
             ])
             ->plugins([
-                \BezhanSalleh\FilamentShield\FilamentShieldPlugin::make()
+                FilamentShieldPlugin::make()
             ])
             ->requiresTenantSubscription()
             ->tenantBillingProvider(new SubscriptionBillingProvider())

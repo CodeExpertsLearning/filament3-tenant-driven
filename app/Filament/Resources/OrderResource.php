@@ -2,12 +2,28 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Set;
+use App\Models\Product;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Forms\Components\DatePicker;
+use Filament\Actions\EditAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\OrderResource\Pages\ListOrders;
+use App\Filament\Resources\OrderResource\Pages\CreateOrder;
+use App\Filament\Resources\OrderResource\Pages\EditOrder;
 use App\Filament\Resources\OrderResource\Pages;
 use App\Filament\Resources\OrderResource\RelationManagers;
 use App\Models\Order;
 use Filament\Facades\Filament;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -18,20 +34,20 @@ class OrderResource extends Resource
 {
     protected static ?string $model = Order::class;
 
-    protected static ?string $navigationGroup = 'Admin';
+    protected static string | \UnitEnum | null $navigationGroup = 'Admin';
 
     protected static ?string $navigationLabel = 'Pedidos';
 
     protected static ?int $navigationSort = 4;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-rectangle-stack';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Section::make([
-                    Forms\Components\Select::make('store_id')
+        return $schema
+            ->components([
+                Section::make([
+                    Select::make('store_id')
                         ->relationship('store', 'name', fn (Builder $query) =>
                         $query->whereRelation(
                             'tenant',
@@ -39,11 +55,11 @@ class OrderResource extends Resource
                             '=',
                             Filament::getTenant()->id
                         )),
-                    Forms\Components\Select::make('user_id')
+                    Select::make('user_id')
                         ->relationship(
                             'user',
                             'name',
-                            fn (Builder $query, Forms\Get $get) =>
+                            fn (Builder $query, Get $get) =>
                             $query->whereRelation(
                                 'tenant',
                                 'tenant_id',
@@ -58,16 +74,16 @@ class OrderResource extends Resource
                         )->searchable(),
 
 
-                    Forms\Components\Repeater::make('items')
+                    Repeater::make('items')
                         ->columns(3)
                         ->relationship()
                         ->schema([
 
-                            Forms\Components\Select::make('product_id')
+                            Select::make('product_id')
                                 ->relationship(
                                     'product',
                                     'name',
-                                    fn (Builder $query, Forms\Get $get) =>
+                                    fn (Builder $query, Get $get) =>
                                     $query->whereRelation(
                                         'tenant',
                                         'tenant_id',
@@ -81,10 +97,10 @@ class OrderResource extends Resource
                                     )
                                 )->searchable(),
 
-                            Forms\Components\TextInput::make('amount')
+                            TextInput::make('amount')
                                 ->reactive()
-                                ->afterStateUpdated(function ($state, Forms\Set $set, Forms\Get $get) {
-                                    $price = \App\Models\Product::find($get('product_id'))?->price;
+                                ->afterStateUpdated(function ($state, Set $set, Get $get) {
+                                    $price = Product::find($get('product_id'))?->price;
 
                                     $state = $price ? $state * $price : null;
 
@@ -94,9 +110,9 @@ class OrderResource extends Resource
                                 ->numeric()->required(),
 
 
-                            Forms\Components\TextInput::make('order_value')->readOnly()
+                            TextInput::make('order_value')->readOnly()
                         ])
-                        ->mutateRelationshipDataBeforeCreateUsing(function (array $data, Forms\Get $get) {
+                        ->mutateRelationshipDataBeforeCreateUsing(function (array $data, Get $get) {
                             $data['tenant_id'] = Filament::getTenant()->id;
                             $data['store_id'] = $get('store_id');
 
@@ -112,17 +128,17 @@ class OrderResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('id')->sortable(),
-                Tables\Columns\TextColumn::make('user.name')->searchable(),
-                Tables\Columns\TextColumn::make('items_count')->searchable(),
-                Tables\Columns\TextColumn::make('orderTotal')->money('BRL'),
-                Tables\Columns\TextColumn::make('created_at')->date('d/m/Y H:i:s')
+                TextColumn::make('id')->sortable(),
+                TextColumn::make('user.name')->searchable(),
+                TextColumn::make('items_count')->searchable(),
+                TextColumn::make('orderTotal')->money('BRL'),
+                TextColumn::make('created_at')->date('d/m/Y H:i:s')
             ])
             ->filters([
-                Tables\Filters\Filter::make('date_filter')->form(
+                Filter::make('date_filter')->schema(
                     [
-                        Forms\Components\DatePicker::make('date_start'),
-                        Forms\Components\DatePicker::make('date_end'),
+                        DatePicker::make('date_start'),
+                        DatePicker::make('date_end'),
                     ]
                 )->query(function ($query, array $data) {
                     return $query->when(
@@ -134,12 +150,12 @@ class OrderResource extends Resource
                     );
                 })
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -154,9 +170,9 @@ class OrderResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListOrders::route('/'),
-            'create' => Pages\CreateOrder::route('/create'),
-            'edit' => Pages\EditOrder::route('/{record}/edit'),
+            'index' => ListOrders::route('/'),
+            'create' => CreateOrder::route('/create'),
+            'edit' => EditOrder::route('/{record}/edit'),
         ];
     }
 

@@ -2,12 +2,12 @@
 
 namespace App\Billing;
 
+use Filament\Billing\Providers\Contracts\BillingProvider;
 use App\Http\Middleware\CheckUserSubscription;
-use Filament\Billing\Providers\Contracts\Provider;
 use \Closure;
 use Illuminate\Http\RedirectResponse;
 
-class SubscriptionBillingProvider implements Provider
+class SubscriptionBillingProvider implements BillingProvider
 {
     public function getRouteAction(): string|Closure|array
     {

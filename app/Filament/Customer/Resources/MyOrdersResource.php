@@ -2,11 +2,19 @@
 
 namespace App\Filament\Customer\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\ViewAction;
+use Filament\Schemas\Components\Flex;
+use Filament\Schemas\Components\Section;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Infolists\Components\RepeatableEntry;
+use App\Filament\Customer\Resources\MyOrdersResource\Pages\ListMyOrders;
+use App\Filament\Customer\Resources\MyOrdersResource\Pages\ViewMyOrders;
 use App\Filament\Customer\Resources\MyOrdersResource\Pages;
 use App\Filament\Customer\Resources\MyOrdersResource\RelationManagers;
 use App\Models\Order;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Infolists;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -22,14 +30,14 @@ class MyOrdersResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Pedidos';
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-rectangle-stack';
 
     protected static ?string $navigationLabel = 'Meus Pedidos';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 //
             ]);
     }
@@ -38,51 +46,51 @@ class MyOrdersResource extends Resource
     {
         return $table->modifyQueryUsing(fn (Builder $query) => $query->whereUserId(auth()->id()))
             ->columns([
-                Tables\Columns\TextColumn::make('id')->label('#')->sortable(),
-                Tables\Columns\TextColumn::make('items_count')->label('Produtos')->searchable(),
-                Tables\Columns\TextColumn::make('orderTotal')->label('Total Pedidos')->money('BRL'),
-                Tables\Columns\TextColumn::make('created_at')->label('Pedido em')->date('d/m/Y H:i:s')
+                TextColumn::make('id')->label('#')->sortable(),
+                TextColumn::make('items_count')->label('Produtos')->searchable(),
+                TextColumn::make('orderTotal')->label('Total Pedidos')->money('BRL'),
+                TextColumn::make('created_at')->label('Pedido em')->date('d/m/Y H:i:s')
 
             ])
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
+            ->recordActions([
+                ViewAction::make(),
                 // Tables\Actions\EditAction::make(),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 // Tables\Actions\BulkActionGroup::make([
                 //     Tables\Actions\DeleteBulkAction::make(),
                 // ]),
             ]);
     }
 
-    public static function infolist(Infolists\Infolist $infolist): Infolists\Infolist
+    public static function infolist(Schema $schema): Schema
     {
-        return $infolist->schema([
-            Infolists\Components\Split::make([
+        return $schema->components([
+            Flex::make([
 
-                Infolists\Components\Section::make([
-                    Infolists\Components\TextEntry::make('code')->label('Código do Pedido'),
-                    Infolists\Components\TextEntry::make('orderTotal')->label('Total pedido')->money('BRL'),
-                    Infolists\Components\TextEntry::make('items_count')->label('Produtos'),
+                Section::make([
+                    TextEntry::make('code')->label('Código do Pedido'),
+                    TextEntry::make('orderTotal')->label('Total pedido')->money('BRL'),
+                    TextEntry::make('items_count')->label('Produtos'),
                 ])->columns(3),
 
-                Infolists\Components\Section::make([
-                    Infolists\Components\TextEntry::make('user.name')
+                Section::make([
+                    TextEntry::make('user.name')
                         ->label('Pedido por'),
-                    Infolists\Components\TextEntry::make('created_at')
+                    TextEntry::make('created_at')
                         ->label('Em')->date('d/m/Y H:i:s')
                 ])->grow(false)
 
             ])->columnSpanFull()->from('md'),
 
-            Infolists\Components\Section::make([
-                Infolists\Components\RepeatableEntry::make('items')->schema([
-                    Infolists\Components\TextEntry::make('product.name')->label('Produto'),
-                    Infolists\Components\TextEntry::make('amount')->label('Total Produtos'),
-                    Infolists\Components\TextEntry::make('order_value')->label('Subtotal')->money('BRL'),
+            Section::make([
+                RepeatableEntry::make('items')->schema([
+                    TextEntry::make('product.name')->label('Produto'),
+                    TextEntry::make('amount')->label('Total Produtos'),
+                    TextEntry::make('order_value')->label('Subtotal')->money('BRL'),
                 ])
             ])->columns(1)
 
@@ -99,9 +107,9 @@ class MyOrdersResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListMyOrders::route('/'),
+            'index' => ListMyOrders::route('/'),
             // 'create' => Pages\CreateMyOrders::route('/create'),
-            'view' => Pages\ViewMyOrders::route('/{record}'),
+            'view' => ViewMyOrders::route('/{record}'),
             // 'edit' => Pages\EditMyOrders::route('/{record}/edit'),
         ];
     }

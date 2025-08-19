@@ -10,9 +10,9 @@ use Flowframe\Trend\TrendValue;
 class OrdersByMonthChart extends ChartWidget
 {
 
-    protected static ?string $pollingInterval = null;
+    protected ?string $pollingInterval = null;
 
-    protected static ?string $heading = 'Total de Pedidos Mês a Mês';
+    protected ?string $heading = 'Total de Pedidos Mês a Mês';
 
     /**
      * @var int | string | array<string, int | null>
@@ -23,7 +23,7 @@ class OrdersByMonthChart extends ChartWidget
 
     protected function getData(): array
     {
-        $data = Trend::model(Order::class)
+        $data = Trend::query(Order::groupBy('orders.id'))
             ->between(
                 start: now()->subYear(),
                 end: now(),
@@ -35,12 +35,12 @@ class OrdersByMonthChart extends ChartWidget
             'datasets' => [
                 [
                     'label' => 'Total de Vendas Mês',
-                    'data' => $data->map(fn (TrendValue $value) => $value->aggregate),
+                    'data' => $data->map(fn(TrendValue $value) => $value->aggregate),
                     'backgroundColor' => '#36A2EB',
                     'borderColor' => '#9BD0F5',
                 ],
             ],
-            'labels' => $data->map(fn (TrendValue $value) => $value->date),
+            'labels' => $data->map(fn(TrendValue $value) => $value->date),
         ];
     }
 

@@ -2,11 +2,23 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Wizard;
+use Filament\Schemas\Components\Wizard\Step;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\EditAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\CategoryResource\Pages\ListCategories;
+use App\Filament\Resources\CategoryResource\Pages\CreateCategory;
+use App\Filament\Resources\CategoryResource\Pages\EditCategory;
 use App\Filament\Resources\CategoryResource\Pages;
 use App\Filament\Resources\CategoryResource\RelationManagers;
 use App\Models\Category;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -18,21 +30,21 @@ class CategoryResource extends Resource
 {
     protected static ?string $model = Category::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-rectangle-stack';
 
-    protected static ?string $navigationGroup = 'Admin';
+    protected static string | \UnitEnum | null $navigationGroup = 'Admin';
 
     protected static ?string $navigationLabel = 'Categorias';
 
     protected static ?int $navigationSort = 3;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->columns(1)
-            ->schema([
-                Forms\Components\Wizard::make()->schema([
-                    Forms\Components\Wizard\Step::make('Passo 1')->schema([
-                        Forms\Components\Select::make('store_id')
+        return $schema->columns(1)
+            ->components([
+                Wizard::make()->schema([
+                    Step::make('Passo 1')->schema([
+                        Select::make('store_id')
                             ->relationship(
                                 'store',
                                 'name',
@@ -44,9 +56,9 @@ class CategoryResource extends Resource
                                     Filament::getTenant()->id
                                 )
                             ),
-                        Forms\Components\TextInput::make('name')
+                        TextInput::make('name')
                             ->reactive()
-                            ->afterStateUpdated(function ($state, Forms\Set $set) {
+                            ->afterStateUpdated(function ($state, Set $set) {
                                 $state = str()->of($state)->slug();
 
                                 $set('slug', $state);
@@ -55,9 +67,9 @@ class CategoryResource extends Resource
                             ->required()
 
                     ]),
-                    Forms\Components\Wizard\Step::make('Passo 2')->schema([
-                        Forms\Components\TextInput::make('description'),
-                        Forms\Components\TextInput::make('slug')
+                    Step::make('Passo 2')->schema([
+                        TextInput::make('description'),
+                        TextInput::make('slug')
                             ->required(),
 
                     ])
@@ -69,21 +81,21 @@ class CategoryResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('id')->sortable(),
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('id')->sortable(),
+                TextColumn::make('name')
                     ->searchable()
                     ->label('Categoria'),
-                Tables\Columns\TextColumn::make('created_at')->date('d/m/Y H:i:s')
+                TextColumn::make('created_at')->date('d/m/Y H:i:s')
             ])
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -98,9 +110,9 @@ class CategoryResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListCategories::route('/'),
-            'create' => Pages\CreateCategory::route('/create'),
-            'edit' => Pages\EditCategory::route('/{record}/edit'),
+            'index' => ListCategories::route('/'),
+            'create' => CreateCategory::route('/create'),
+            'edit' => EditCategory::route('/{record}/edit'),
         ];
     }
 

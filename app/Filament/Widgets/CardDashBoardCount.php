@@ -13,7 +13,7 @@ class CardDashBoardCount extends BaseWidget
 {
     use InteractsWithPageFilters;
 
-    protected static ?string $pollingInterval = null;
+    protected ?string $pollingInterval = null;
 
     protected static ?int $sort = 1;
 
@@ -38,8 +38,8 @@ class CardDashBoardCount extends BaseWidget
     private function loadOrdersFiltersAndQuery()
     {
         return Order::loadWithTenant()
-            ->when($this->filters['store_id'], fn ($query) => $query->whereStoreId($this->filters['store_id']))
-            ->when($this->filters['startDate'], fn ($query) => $query->whereCreatedAt('>', $this->filters['startDate']))
-            ->when($this->filters['endDate'], fn ($query) => $query->whereCreatedAt('<', $this->filters['endDate']));
+            ->when($this->pageFilters['store_id'], fn ($query) => $query->whereStoreId($this->pageFilters['store_id']))
+            ->when($this->pageFilters['startDate'], fn ($query) => $query->whereCreatedAt('>', $this->pageFilters['startDate']))
+            ->when($this->pageFilters['endDate'], fn ($query) => $query->whereCreatedAt('<', $this->pageFilters['endDate']));
     }
 }
